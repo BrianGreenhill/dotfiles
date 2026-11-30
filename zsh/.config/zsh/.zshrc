@@ -73,7 +73,6 @@ add-zsh-hook precmd _prompt_git_precmd
 
 setopt PROMPT_SUBST
 PROMPT='%F{yellow}[%D{%H:%M:%S}]%f %F{blue}%m%f: %F{cyan}%2~%f%F{green}${_prompt_git_branch:+ (${_prompt_git_branch})${_prompt_git_dirty}}%f $ '
-autoload -U colors && colors
 bindkey -e
 
 bindkey "^[[1;3C" forward-word
@@ -107,7 +106,7 @@ alias gst='git status'
 alias gl='git pull'
 alias gp='git push'
 alias gpuo="git push --set-upstream origin"
-alias branch="git branch | grep \* | cut -d ' ' -f2"
+alias branch='git branch --show-current'
 alias gd='git diff'
 alias gcm='git commit -v -m'
 alias gco='git checkout'
@@ -115,7 +114,7 @@ alias gcom='git checkout main'
 alias gcoma='git checkout master'
 alias gcb='git checkout -b'
 alias gb="git branch"
-alias gbclean="git branch --merged | grep -v main | xargs git branch -d"
+alias gbclean="git branch --merged | grep -vE '^[* ]*main$' | xargs git branch -d"
 alias rg="rg --hidden --glob=!.git/"
 alias grep='grep --color=auto'
 alias brewup='brew update; brew upgrade; brew cleanup; brew doctor'
@@ -148,7 +147,6 @@ _cached_eval() {
 command -v direnv &>/dev/null && _cached_eval direnv hook zsh
 command -v zoxide &>/dev/null && _cached_eval zoxide init zsh
 zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
-command -v carapace &>/dev/null && _cached_eval carapace _carapace
 
 # Select and connect to a GitHub Codespace through OpenSSH.
 cssh() {

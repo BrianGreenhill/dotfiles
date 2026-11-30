@@ -18,9 +18,7 @@ if command -v gpg &>/dev/null; then
     # scdaemon/YubiKey enumeration (a cold ping can stall for seconds).
 fi
 
-export PATH=$HOME/.local/bin:$PATH
-export PATH=$HOME/.krew/bin:$PATH
-export PATH="$GOBIN:$PATH"
+path=("$HOME/.local/bin" "$HOME/.krew/bin" "$GOBIN" $path)
 
 # Added by OrbStack: command-line tools and integration
 # Comment this line if you don't want it to be added again.

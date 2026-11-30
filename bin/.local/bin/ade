@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+exec ssh -t ade '
+  set +x
+  token_file=$HOME/.vault-token
+  token_valid=
+
+  if [ -e "$token_file" ]; then
+    if [ ! -f "$token_file" ] || [ ! -r "$token_file" ]; then
+      printf "Cannot read Vault token cache: %s\n" "$token_file" >&2
+      exit 1
+    fi
+    cached_token=$(cat "$token_file") || exit 1
+    if [ -n "$cached_token" ]; then
+      lookup_error=$(VAULT_ADDR="${VAULT_ADDR:-https://vault.service.github.net:8200}" \
+        VAULT_TOKEN="$cached_token" vault token lookup -format=json 2>&1 >/dev/null)
+      lookup_status=$?
+      if [ "$lookup_status" -eq 0 ]; then
+        export VAULT_TOKEN="$cached_token"
+        token_valid=1
+        printf "Reusing cached Vault login.\n"
+      else
+        case "$lookup_error" in
+          *"invalid token"*) printf "Cached Vault login expired or was revoked; signing in again.\n" >&2 ;;
+          *) printf "Unable to validate cached Vault login:\n%s\n" "$lookup_error" >&2; exit "$lookup_status" ;;
+        esac
+      fi
+    fi
+  fi
+
+  if [ -z "$token_valid" ]; then
+    . vault-login || exit 1
+    temp_token_file=$(umask 077; mktemp "$HOME/.vault-token.XXXXXX") || {
+      printf "Unable to create Vault token cache.\n" >&2
+      exit 1
+    }
+    if ! printf "%s" "$VAULT_TOKEN" > "$temp_token_file" ||
+       ! mv -f "$temp_token_file" "$token_file"; then
+      rm -f "$temp_token_file"
+      printf "Unable to save Vault token cache.\n" >&2
+      exit 1
+    fi
+  fi
+  unset token_file token_valid cached_token lookup_error lookup_status temp_token_file
+  GITHUB_TOKEN=$(gh auth token) || exit 1
+  export GITHUB_TOKEN
+  exec "$SHELL" -l
+'

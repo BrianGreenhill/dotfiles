@@ -59,8 +59,7 @@ echo "✅ macOS setup complete!"
 echo ""
 echo "📝 Next steps:"
 echo "  1. Restart your terminal (or run: exec zsh)"
-echo "  2. Open tmux and press Ctrl-a + I to install plugins"
-echo "  3. Open nvim (plugins install automatically on first launch)"
+echo "  2. Open nvim (plugins install automatically on first launch)"
 echo ""
 
 if [[ -d "$backup_dir" ]]; then
