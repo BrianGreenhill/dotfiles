@@ -1,20 +1,4 @@
-autoload -Uz compinit
-if [[ -z "$ZSH_COMPDUMP" ]]; then
-  ZSH_COMPDUMP="${ZDOTDIR:-$HOME}/.zcompdump"
-fi
-# Full rebuild + security audit only when the dump is missing or >24h old.
-# (#q) qualifiers need EXTENDED_GLOB and don't expand inside [[ ]], so glob
-# into an array instead.
-() {
-  setopt local_options extended_glob
-  local -a stale=( "$ZSH_COMPDUMP"(#qNmh+24) )
-  [[ ! -f "$ZSH_COMPDUMP" || -n $stale ]]
-}
-if (( $? == 0 )); then
-  compinit -d "$ZSH_COMPDUMP"
-else
-  compinit -C -d "$ZSH_COMPDUMP"
-fi
+autoload -Uz compinit && compinit -d "${ZSH_COMPDUMP:-${ZDOTDIR:-$HOME}/.zcompdump}"
 
 PROMPT='%F{yellow}[%D{%H:%M:%S}]%f %F{blue}%m%f: %F{cyan}%2~%f $ '
 bindkey -e

@@ -14,21 +14,18 @@ function help() {
     exit 1
 }
 
-function _changes_made() {
-    changes_made=$(git status --porcelain)
-    if [[ -z "$changes_made" ]]; then
-        echo "No changes to commit..."
-        exit 0
-    fi
-}
-
 if [[ -z "$1" ]]; then help; fi
 
 function commit() {
     pushd "$1"
-    _changes_made
-    git add .
-    git commit -m "[automated] sync from commit.sh"
+    local changes_made
+    changes_made=$(git status --porcelain)
+    if [[ -n "$changes_made" ]]; then
+        git add .
+        git commit -m "[automated] sync from commit.sh"
+    else
+        echo "No changes to commit..."
+    fi
     git pull --rebase origin main
     git push origin main
     popd

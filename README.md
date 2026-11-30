@@ -4,7 +4,7 @@ Personal development environment configuration for macOS and GitHub Codespaces.
 
 ## What's Included
 
-- **Shell:** Zsh with custom prompt and git integration
+- **Shell:** Zsh with a custom prompt and zoxide directory navigation
 - **Terminal:** Alacritty with Kanagawa color scheme
 - **Editor:** Neovim with native package management
 - **Multiplexer:** tmux with custom keybindings
@@ -54,10 +54,9 @@ dotfiles/
 
 ## Key Features
 
-### Zsh Prompt
+### Zsh
 - Hostname and shortened path
-- Git branch and dirty status indicator
-- Integrated with zoxide for smart directory jumping
+- zoxide for smart directory jumping
 
 ### Tmux
 - **Prefix:** `Ctrl-a` (instead of `Ctrl-b`)
@@ -115,7 +114,8 @@ Key tools installed:
 
 ```bash
 bash tests/installers.sh
+bash tests/commit.sh
 ```
 
-Installer regression tests use disposable homes and mocked installation commands;
-they do not download packages or change your configuration.
+Installer tests use disposable homes and mocked commands. Commit tests use a
+temporary local Git remote; neither test downloads packages or changes your configuration.

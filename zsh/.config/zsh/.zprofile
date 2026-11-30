@@ -1,21 +1,9 @@
-for _brew_prefix in /opt/homebrew /usr/local; do
-    [[ -x "$_brew_prefix/bin/brew" ]] || continue
-    export HOMEBREW_PREFIX="$_brew_prefix"
-    export HOMEBREW_CELLAR="$_brew_prefix/Cellar"
-    if [[ $_brew_prefix == /usr/local ]]; then
-        export HOMEBREW_REPOSITORY="$_brew_prefix/Homebrew"
-    else
-        export HOMEBREW_REPOSITORY="$_brew_prefix"
-    fi
-    path=("$_brew_prefix/bin" "$_brew_prefix/sbin" $path)
-    if [[ -n "${MANPATH-}" ]]; then
-        export MANPATH="${MANPATH%"${MANPATH##*[!:]}"}"
-        export MANPATH=":${MANPATH#"${MANPATH%%[!:]*}"}"
-    fi
-    export INFOPATH="$_brew_prefix/share/info:${INFOPATH:-}"
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x $_brew ]] || continue
+    eval "$("$_brew" shellenv)"
     break
 done
-unset _brew_prefix
+unset _brew
 
 if command -v gpg &>/dev/null; then
     [[ -t 0 ]] && export GPG_TTY=$TTY
