@@ -16,63 +16,7 @@ else
   compinit -C -d "$ZSH_COMPDUMP"
 fi
 
-# Git prompt: branch name is resolved synchronously (cheap, no work-tree
-# scan) while the dirty indicator is computed asynchronously so a slow
-# `git status` in a large repo never blocks the prompt (e.g. a new tmux tab).
-typeset -g _prompt_git_branch=''
-typeset -g _prompt_git_dirty=''
-typeset -g _prompt_git_async_fd=-1
-
-_prompt_git_branch_name() {
-  _prompt_git_branch=''
-  # One git fork in the common cases: symbolic-ref exits 0 on a branch,
-  # 1 on a detached HEAD, and 128 outside a repo.
-  local ref
-  ref=$(git symbolic-ref --short -q HEAD 2>/dev/null)
-  case $? in
-    0) ;;
-    1) ref=$(git rev-parse --short HEAD 2>/dev/null) || return ;;
-    *) _prompt_git_dirty=''; return ;;
-  esac
-  _prompt_git_branch=$ref
-}
-
-_prompt_git_async_done() {
-  local fd=$1 result=''
-  IFS= read -r result <&$fd
-  zle -F $fd 2>/dev/null
-  exec {fd}<&- 2>/dev/null
-  _prompt_git_async_fd=-1
-  if [[ $result != $_prompt_git_dirty ]]; then
-    _prompt_git_dirty=$result
-    zle reset-prompt 2>/dev/null
-  fi
-}
-
-_prompt_git_async_start() {
-  if (( _prompt_git_async_fd >= 0 )); then
-    zle -F $_prompt_git_async_fd 2>/dev/null
-    exec {_prompt_git_async_fd}<&- 2>/dev/null
-    _prompt_git_async_fd=-1
-  fi
-  [[ -n $_prompt_git_branch ]] || { _prompt_git_dirty=''; return }
-  exec {_prompt_git_async_fd}< <(
-    if [[ -n $(git status --porcelain --ignore-submodules=dirty 2>/dev/null) ]]; then
-      print -r -- '*'
-    fi
-  )
-  zle -F $_prompt_git_async_fd _prompt_git_async_done
-}
-
-_prompt_git_precmd() {
-  _prompt_git_branch_name
-  _prompt_git_async_start
-}
-autoload -Uz add-zsh-hook
-add-zsh-hook precmd _prompt_git_precmd
-
-setopt PROMPT_SUBST
-PROMPT='%F{yellow}[%D{%H:%M:%S}]%f %F{blue}%m%f: %F{cyan}%2~%f%F{green}${_prompt_git_branch:+ (${_prompt_git_branch})${_prompt_git_dirty}}%f $ '
+PROMPT='%F{yellow}[%D{%H:%M:%S}]%f %F{blue}%m%f: %F{cyan}%2~%f $ '
 bindkey -e
 
 bindkey "^[[1;3C" forward-word
