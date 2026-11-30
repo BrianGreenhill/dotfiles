@@ -1,15 +1,21 @@
-# `brew shellenv` output is static; cache it and regenerate when brew updates.
-for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    [[ -x $_brew ]] || continue
-    _brew_env="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/brew_shellenv.zsh"
-    if [[ ! -s $_brew_env || $_brew -nt $_brew_env ]]; then
-        mkdir -p "${_brew_env:h}"
-        { $_brew shellenv > "$_brew_env.tmp.$$" && mv "$_brew_env.tmp.$$" "$_brew_env" } 2>/dev/null
+for _brew_prefix in /opt/homebrew /usr/local; do
+    [[ -x "$_brew_prefix/bin/brew" ]] || continue
+    export HOMEBREW_PREFIX="$_brew_prefix"
+    export HOMEBREW_CELLAR="$_brew_prefix/Cellar"
+    if [[ $_brew_prefix == /usr/local ]]; then
+        export HOMEBREW_REPOSITORY="$_brew_prefix/Homebrew"
+    else
+        export HOMEBREW_REPOSITORY="$_brew_prefix"
     fi
-    if [[ -s $_brew_env ]]; then source "$_brew_env"; else eval "$($_brew shellenv)"; fi
+    path=("$_brew_prefix/bin" "$_brew_prefix/sbin" $path)
+    if [[ -n "${MANPATH-}" ]]; then
+        export MANPATH="${MANPATH%"${MANPATH##*[!:]}"}"
+        export MANPATH=":${MANPATH#"${MANPATH%%[!:]*}"}"
+    fi
+    export INFOPATH="$_brew_prefix/share/info:${INFOPATH:-}"
     break
 done
-unset _brew _brew_env
+unset _brew_prefix
 
 if command -v gpg &>/dev/null; then
     [[ -t 0 ]] && export GPG_TTY=$TTY
