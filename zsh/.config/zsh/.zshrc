@@ -1,4 +1,17 @@
-autoload -Uz compinit && compinit -d "${ZSH_COMPDUMP:-${ZDOTDIR:-$HOME}/.zcompdump}"
+_previous_history="${HISTFILE:-${ZDOTDIR:-$HOME}/.zhistory}"
+[[ -f "$_previous_history" ]] || _previous_history="${ZDOTDIR:-$HOME}/.zhistory"
+# macOS /etc/zshrc overrides the history settings from .zshenv.
+export HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+export HISTSIZE=10000 SAVEHIST=10000
+
+ZSH_COMPDUMP="${ZSH_COMPDUMP:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/.zcompdump}"
+mkdir -p "${HISTFILE:h}" "${ZSH_COMPDUMP:h}" || return 1
+if [[ -f "$_previous_history" && ! -e "$HISTFILE" && ! -L "$HISTFILE" ]]; then
+  (umask 077; cp -n "$_previous_history" "$HISTFILE") || return 1
+fi
+unset _previous_history
+
+autoload -Uz compinit && compinit -d "$ZSH_COMPDUMP"
 
 PROMPT='%F{yellow}[%D{%H:%M:%S}]%f %F{blue}%m%f: %F{cyan}%2~%f $ '
 bindkey -e

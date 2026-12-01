@@ -58,6 +58,12 @@ dotfiles/
 - Hostname and shortened path
 - zoxide for smart directory jumping
 
+Zsh stores history in `$XDG_STATE_HOME/zsh/history` (default
+`~/.local/state/zsh/history`) and completion data in `~/.cache/zsh/.zcompdump`.
+If no new history exists, the first shell copies the previous history and keeps
+the original as a backup. Existing shells use their old history path until
+restarted.
+
 ### Tmux
 - **Prefix:** `Ctrl-a` (instead of `Ctrl-b`)
 - **Vim-style navigation:** `prefix + h/j/k/l`
@@ -88,11 +94,16 @@ Plugins auto-install on first launch if the pack directory doesn't exist.
 
 ## Updating
 
-### Update Homebrew packages
+### Manage Homebrew packages
+
+From the repository root, use `brew bundle add --no-describe <formula>` or
+`brew bundle remove <formula>` to change the curated Brewfile. Add `--cask`
+when managing a cask. Removing an entry does not uninstall it. Install or update
+the listed packages with:
+
 ```bash
 cd ~/work/briangreenhill/dotfiles
-brew bundle dump --force  # Update Brewfile with current packages
-brew bundle                # Install/update packages
+brew bundle
 ```
 
 ### Update Neovim plugins
@@ -115,7 +126,8 @@ Key tools installed:
 ```bash
 bash tests/installers.sh
 bash tests/commit.sh
+bash tests/zsh.sh
 ```
 
-Installer tests use disposable homes and mocked commands. Commit tests use a
-temporary local Git remote; neither test downloads packages or changes your configuration.
+Tests use disposable homes and a temporary local Git remote; they don't download
+packages or change your configuration.

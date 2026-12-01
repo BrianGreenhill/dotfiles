@@ -7,7 +7,7 @@ typeset -U path
 export EDITOR="nvim"
 export VISUAL="nvim"
 
-export HISTFILE="$ZDOTDIR/.zhistory"
+export HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
 export HISTSIZE=10000
 export SAVEHIST=10000
 
